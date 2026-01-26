@@ -71,7 +71,7 @@ def triage_patient(heart_rate, temperature, respiratory_rate):
         action = "Monitor closely, veterinary assessment needed"
     else:
         urgency = "LOW"
-        action = "Routin monitoring suffiecient"
+        action = "Routine monitoring suffiecient"
 
     
     return {
