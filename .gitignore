@@ -75,4 +75,4 @@ logs/
 # Database
 *.db
 *.sqlite
-*.sqlite3s
+*.sqlite3
