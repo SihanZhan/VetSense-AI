@@ -4,20 +4,28 @@ Each vital sign is graded on its own, then the grades are combined into an
 overall urgency level (HIGH / MEDIUM / LOW).
 """
 
+ACTIONS = {
+    "HIGH": "IMMEDIATE veterinary attention required",
+    "MEDIUM": "Monitor closely, veterinary assessment needed",
+    "LOW": "Routine monitoring sufficient",
+}
 
-def assess_heart_rate(heart_rate):
+
+def assess_heart_rate(heart_rate, species="dog"):
     """
     Determines if a heart rate is normal, elevated, or critical.
 
     Parameters:
         heart_rate (int): Beats per minute
+        species (str): "cat" or "dog". A healthy cat's heart beats much faster.
 
     Returns:
         str: "NORMAL", "ELEVATED", or "CRITICAL"
     """
-    if heart_rate > 140:
+    elevated, critical = (220, 240) if species == "cat" else (100, 140)
+    if heart_rate > critical:
         return "CRITICAL"
-    elif heart_rate > 100:
+    elif heart_rate > elevated:
         return "ELEVATED"
     else:
         return "NORMAL"
@@ -59,26 +67,36 @@ def assess_respiratory_rate(respiratory_rate):
         return "NORMAL"
 
 
-def triage_patient(heart_rate, temperature, respiratory_rate):
-    hr_status = assess_heart_rate(heart_rate)
-    temp_status = assess_temperature(temperature)
-    resp_status = assess_respiratory_rate(respiratory_rate)
+def triage_patient(
+    heart_rate=None, temperature=None, respiratory_rate=None, species="dog"
+):
+    """
+    Combine the vital signs into an overall urgency.
+
+    Vitals that were not measured are None and are skipped. For species other
+    than "cat" and "dog" no vitals are graded, because normal ranges vary too much.
+    """
+    if species not in ("cat", "dog"):
+        heart_rate = temperature = respiratory_rate = None
+
+    hr_status = None if heart_rate is None else assess_heart_rate(heart_rate, species)
+    temp_status = None if temperature is None else assess_temperature(temperature)
+    resp_status = (
+        None if respiratory_rate is None else assess_respiratory_rate(respiratory_rate)
+    )
 
     statuses = (hr_status, temp_status, resp_status)
 
     if "CRITICAL" in statuses:
         urgency = "HIGH"
-        action = "IMMEDIATE veterinary attention required"
     elif "ELEVATED" in statuses or "FEVER" in statuses:
         urgency = "MEDIUM"
-        action = "Monitor closely, veterinary assessment needed"
     else:
         urgency = "LOW"
-        action = "Routine monitoring sufficient"
 
     return {
         "urgency": urgency,
-        "action": action,
+        "action": ACTIONS[urgency],
         "vitals": {
             "heart_rate": hr_status,
             "temperature": temp_status,

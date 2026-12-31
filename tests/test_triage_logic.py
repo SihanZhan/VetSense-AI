@@ -62,3 +62,23 @@ def test_triage_stable_patient():
     result = triage_patient(heart_rate=85, temperature=101.5, respiratory_rate=22)
     assert result["urgency"] == "LOW"
     assert result["action"] == "Routine monitoring sufficient"
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(180, "NORMAL"), (220, "NORMAL"), (221, "ELEVATED"), (240, "ELEVATED"), (241, "CRITICAL")],
+)
+def test_cat_heart_rate(value, expected):
+    assert assess_heart_rate(value, species="cat") == expected
+
+
+def test_missing_vitals_are_skipped():
+    result = triage_patient(temperature=103.0)
+    assert result["urgency"] == "MEDIUM"
+    assert result["vitals"]["heart_rate"] is None
+
+
+def test_other_species_vitals_are_not_graded():
+    result = triage_patient(heart_rate=300, species="other")
+    assert result["urgency"] == "LOW"
+    assert result["vitals"]["heart_rate"] is None

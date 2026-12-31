@@ -29,7 +29,7 @@ VetSense AI provides two core capabilities:
 - **Backend:** Python 3.11+ with FastAPI
 - **Frontend:** React with Next.js and TypeScript
 - **Database:** PostgreSQL with SQLAlchemy ORM
-- **AI Engine:** Claude API (Anthropic)
+- **AI Engine:** Gemini API (Google)
 - **Deployment:** Railway or Render
 - **Testing:** pytest + Vitest
 - **CI/CD:** GitHub Actions
