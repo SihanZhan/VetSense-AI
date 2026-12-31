@@ -1,38 +1,12 @@
-# coding the utf-8
+"""Manual check that your Gemini API key works. Makes one real API call."""
 
-"""
-Testing to see if our API key works before integrating the triage
+from triage import AIUnavailableError, ai_triage_patient
 
-"""
-import os
-from dotenv import load_dotenv
-from anthropic import Anthropic
-
-# Load environment variables from .env file
-
-load_dotenv()
-
-api_key = os.getenv("ANTHROPIC_API_KEY")
-
-if api_key:
-    print("api key found")
-    print(f"key starts with: {api_key[:20]}...")
-
-
-    client = Anthropic(api_key=api_key)
-
+if __name__ == "__main__":
     try:
-        message = client.messages.create(
-            model = "claude-sonnet-4-20250514",
-            max_tokens = 200,
-            messages = [{"role": "user", "content": "Tell me a joke about Dogs"}]
-        )
-        response_text = message.content[0].text
-
-        print("Sucess! Claude Responded:")
-        print(response_text)
-    except Exception as e:
-        print(f"Error: {e}")
-
-else:
-    print("No API key was found")
+        result = ai_triage_patient("cat", "chewed a lily leaf, vomited twice")
+    except AIUnavailableError as error:
+        raise SystemExit(f"Error: {error}")
+    print("Success! Gemini responded:")
+    print(f"Urgency: {result['urgency']}")
+    print(f"Reasoning: {result['reasoning']}")
